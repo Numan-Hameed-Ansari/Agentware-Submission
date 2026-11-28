@@ -8,21 +8,24 @@ export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('mainalyzer_theme')
     if (saved) return saved === 'dark'
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
+    return false
   })
 
   useEffect(() => {
     const root = document.documentElement
+    const body = document.body
     if (dark) {
       root.classList.add('dark')
+      body.classList.add('dark')
       localStorage.setItem('mainalyzer_theme', 'dark')
     } else {
       root.classList.remove('dark')
+      body.classList.remove('dark')
       localStorage.setItem('mainalyzer_theme', 'light')
     }
   }, [dark])
 
-  const toggle = () => setDark((d) => !d)
+  const toggle = () => setDark((prev) => !prev)
 
   return (
     <ThemeContext.Provider value={{ dark, toggle }}>
