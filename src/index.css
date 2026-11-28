@@ -18,19 +18,24 @@
 }
 
 .dark {
-  /* Deep emerald-slate dark mode matching the original palette contrast */
-  --color-canvas: #0b1712;
-  --color-side: #0e1e17;
-  --color-card: #152920;
-  --color-mint: #1a382a;
-  --color-lime: #b4cc35;
-  --color-olive: #8fa81f;
-  --color-ink: #e3f7ed;
-  --color-steel: #1b3328;
-  --color-slate: #254234;
+  /* Exact 4-tier dark emerald/teal palette from user specification:
+     Stripe 1 (Deep Navy/Teal): #092328
+     Stripe 2 (Dark Sea Green): #12544f
+     Stripe 3 (Emerald Green):  #2a835f
+     Stripe 4 (Sage / Light):   #8bbb92
+  */
+  --color-canvas: #092328;
+  --color-side: #081d21;
+  --color-card: #12544f;
+  --color-mint: #17655f;
+  --color-lime: #2a835f;
+  --color-olive: #8bbb92;
+  --color-ink: #f0faf4;
+  --color-steel: #12544f;
+  --color-slate: #1c6e67;
   --color-alert: #ff5459;
-  --color-plum: #a968ab;
-  --color-surface: rgba(21, 41, 32, 0.75);
+  --color-plum: #8bbb92;
+  --color-surface: rgba(18, 84, 79, 0.65);
 }
 
 body {
