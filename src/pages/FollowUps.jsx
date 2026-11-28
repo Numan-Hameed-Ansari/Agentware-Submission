@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlarmClock, Check, Sparkles } from 'lucide-react'
 import { followUps as seed } from '../data/data.js'
-import { Button, Card, Chip, PageHeader, Tabs } from '../components/ui.jsx'
+import { Button, Card, Chip, PageHeader, Tabs } from '../components/UI.jsx'
 
 const TABS = ['Pending', 'Overdue', 'Snoozed', 'Completed']
 const tabOf = (f) => (f.done ? 'Completed' : f.snoozed ? 'Snoozed' : f.status === 'Overdue' ? 'Overdue' : 'Pending')

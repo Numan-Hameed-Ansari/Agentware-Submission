@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react'
-import { Chip } from './ui.jsx'
+import { Chip } from './UI.jsx'
 
 const tone = { Urgent: 'red', Finance: 'plum', 'Work / Projects': 'mint', Newsletters: 'lime', Spam: 'lime' }
 

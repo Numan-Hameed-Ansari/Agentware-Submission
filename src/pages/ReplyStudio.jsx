@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Copy, Check, RefreshCw, Scissors, Send } from 'lucide-react'
 import { drafts } from '../data/data.js'
-import { Button, Card, Chip, PageHeader, Tabs } from '../components/ui.jsx'
+import { Button, Card, Chip, PageHeader, Tabs } from '../components/UI.jsx'
 
 export default function ReplyStudio() {
   const tones = Object.keys(drafts)

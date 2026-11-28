@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AlertTriangle, ChevronLeft, ChevronRight, Check, Send } from 'lucide-react'
 import { meetings, dayMarkers, schedule } from '../data/data.js'
 import { addDays, startOfWeek, isoKey, isoWeek, rangeTitle } from '../utils/dates.js'
-import { Button, Card, Chip, PageHeader } from '../components/ui.jsx'
+import { Button, Card, Chip, PageHeader } from '../components/UI.jsx'
 
 const markerStyle = { conflict: 'bg-red-200 text-alert', busy: 'bg-lime' }
 

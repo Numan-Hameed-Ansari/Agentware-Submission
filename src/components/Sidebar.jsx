@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake } from 'lucide-react'
+import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake, ShieldCheck, Activity } from 'lucide-react'
 import { navCounts } from '../data/data.js'
 import { useInbox } from '../context/InboxContext.jsx'
 
@@ -10,6 +10,11 @@ const AI_NAV = [
   { to: '/calendar', label: 'Calendar Intelligence', icon: CalendarCheck, count: navCounts.calendar },
   { to: '/follow-ups', label: 'Follow-Up Manager', icon: Library, count: navCounts.followUps },
   { to: '/digest', label: 'Daily Digest', icon: FileText, dot: true },
+]
+
+const SAFETY_NAV = [
+  { to: '/approvals', label: 'Safety & Approvals', icon: ShieldCheck },
+  { to: '/traces', label: 'Execution Traces', icon: Activity },
 ]
 
 function Item({ to, label, icon: Icon, count, dot, onClick }) {
@@ -24,38 +29,54 @@ function Item({ to, label, icon: Icon, count, dot, onClick }) {
     >
       <Icon size={18} />
       <span className="flex-1">{label}</span>
-      {count && <span className="rounded-full bg-lime px-2 text-xs font-medium">{count}</span>}
+      {count > 0 && <span className="rounded-full bg-lime px-2 text-xs font-medium">{count}</span>}
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-olive" />}
     </NavLink>
   )
 }
 
 export default function Sidebar({ open, onClose }) {
-  const { unread, inboxTotal } = useInbox()
+  const { unread, inboxTotal, pendingApprovalsCount, traces, backendConnected } = useInbox()
   return (
     <>
       {open && <div className="fixed inset-0 z-30 bg-ink/30 lg:hidden" onClick={onClose} />}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-side p-4 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="mb-8 flex items-center gap-3">
+        <div className="mb-6 flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate text-white"><Snowflake size={20} /></span>
           <div className="leading-tight">
-            <p className="text-xl font-bold tracking-tight">MAILALYZER</p>
-            <p className="text-[11px] text-ink/60">MAIL AI</p>
+            <p className="text-xl font-bold tracking-tight">MAINALYZER</p>
+            <p className="text-[11px] text-ink/60">AUTONOMOUS MAIL AI</p>
           </div>
           <button className="ml-auto lg:hidden" onClick={onClose} aria-label="Close menu"><X size={20} /></button>
         </div>
 
         <p className="mb-2 px-3 text-xs font-medium text-ink/60">AI Workspace</p>
-        <nav className="space-y-1">{AI_NAV.map((n) => <Item key={n.to} {...n} count={n.to === '/inbox' ? unread || undefined : n.count} onClick={onClose} />)}</nav>
+        <nav className="space-y-1">
+          {AI_NAV.map((n) => (
+            <Item key={n.to} {...n} count={n.to === '/inbox' ? unread || undefined : n.count} onClick={onClose} />
+          ))}
+        </nav>
 
-        <p className="mb-2 mt-8 px-3 text-xs font-medium text-ink/60">Standard Mail</p>
+        <p className="mb-2 mt-6 px-3 text-xs font-medium text-ink/60">Guardrails & Traces</p>
+        <nav className="space-y-1">
+          {SAFETY_NAV.map((n) => (
+            <Item
+              key={n.to}
+              {...n}
+              count={n.to === '/approvals' ? pendingApprovalsCount || undefined : traces.length || undefined}
+              onClick={onClose}
+            />
+          ))}
+        </nav>
+
+        <p className="mb-2 mt-6 px-3 text-xs font-medium text-ink/60">Standard Mail</p>
         <Item to="/mail" label="Inbox" icon={Mail} count={inboxTotal || undefined} onClick={onClose} />
 
         <div className="mt-auto rounded-xl bg-mint/60 p-3 text-xs">
-          <p className="font-medium">Enterprise Tier</p>
-          <p className="text-ink/60">v2.4.0 Engine</p>
+          <p className="font-medium">{backendConnected ? 'Backend Connected' : 'Local Mock Mode'}</p>
+          <p className="text-ink/60">LangGraph + Safety Engine</p>
         </div>
       </aside>
     </>

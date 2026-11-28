@@ -5,7 +5,7 @@ import { categories } from '../data/data.js'
 import { useInbox } from '../context/InboxContext.jsx'
 import EmailItem from '../components/EmailItem.jsx'
 import Toast from '../components/Toast.jsx'
-import { Button, Card, Chip, PageHeader, Tabs } from '../components/ui.jsx'
+import { Button, Card, Chip, PageHeader, Tabs } from '../components/UI.jsx'
 
 const FOLDERS = { Inbox: 'inbox', Snoozed: 'snoozed', Archive: 'archive', Trash: 'trash' }
 const VERBS = { inbox: 'Restored', snoozed: 'Snoozed', archive: 'Archived', trash: 'Deleted' }
