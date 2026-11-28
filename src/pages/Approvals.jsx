@@ -60,8 +60,8 @@ export default function Approvals() {
         <Chip tone="lime">{approvals.filter((a) => a.status === 'pending').length} pending</Chip>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <div className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-3">
           {filtered.length === 0 && (
             <Card>
               <p className="text-sm text-ink/70">
@@ -70,14 +70,14 @@ export default function Approvals() {
             </Card>
           )}
           {filtered.map((item) => (
-            <Card key={item.id}>
+            <Card key={item.id} className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <Chip tone={item.risk_level === 'high' ? 'red' : 'lime'}>{item.risk_level} risk</Chip>
-                <span className="text-xs font-medium uppercase tracking-wide text-ink/60">{item.action_type}</span>
+                <span className="break-all text-xs font-medium uppercase tracking-wide text-ink/60">{item.action_type}</span>
                 <span className="ml-auto text-xs text-ink/50">{new Date(item.created_at).toLocaleString()}</span>
               </div>
-              <p className="mt-2 text-sm font-medium">{item.reason}</p>
-              <pre className="mt-3 overflow-x-auto rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink/80">
+              <p className="mt-2 break-words text-sm font-medium">{item.reason}</p>
+              <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-canvas p-3 font-mono text-xs leading-relaxed text-ink/80">
                 {JSON.stringify(item.payload, null, 2)}
               </pre>
               {item.status === 'pending' ? (
@@ -105,7 +105,7 @@ export default function Approvals() {
           ))}
         </div>
 
-        <Card className="h-fit">
+        <Card className="h-fit min-w-0">
           <h2 className="flex items-center gap-2 font-semibold">
             <Clock size={16} /> Immutable Audit Trail
           </h2>
@@ -113,14 +113,14 @@ export default function Approvals() {
           <ul className="mt-4 space-y-2 text-xs">
             {auditLogs.length === 0 && <li className="text-ink/60">No audit entries recorded yet.</li>}
             {auditLogs.map((log) => (
-              <li key={log.id} className="rounded-xl bg-canvas p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{log.action_type}</span>
+              <li key={log.id} className="min-w-0 rounded-xl bg-canvas p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="break-all font-semibold">{log.action_type}</span>
                   <Chip tone={log.status.includes('blocked') || log.status.includes('rejected') ? 'red' : 'lime'}>
                     {log.status}
                   </Chip>
                 </div>
-                <p className="mt-1 text-ink/60">
+                <p className="mt-1 break-words text-ink/60">
                   Actor: {log.actor} · {new Date(log.timestamp).toLocaleTimeString()}
                 </p>
               </li>

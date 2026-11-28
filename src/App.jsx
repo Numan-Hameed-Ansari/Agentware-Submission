@@ -18,7 +18,7 @@ export default function App() {
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
       <div className="min-w-0 flex-1">
         <Navbar onMenu={() => setNavOpen(true)} />
-        <main className="mx-auto max-w-6xl p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 overflow-hidden">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/inbox" element={<Inbox />} />

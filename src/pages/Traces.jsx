@@ -34,8 +34,8 @@ export default function Traces() {
         </Button>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
-        <div className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="min-w-0 space-y-3">
           {traces.length === 0 && (
             <Card>
               <p className="text-sm text-ink/70">
@@ -47,23 +47,23 @@ export default function Traces() {
             <button
               key={t.id}
               onClick={() => inspectTrace(t.id)}
-              className={`w-full rounded-xl border border-ink/10 p-4 text-left transition-colors ${
+              className={`w-full min-w-0 rounded-xl border border-ink/10 p-4 text-left transition-colors ${
                 selectedTrace?.id === t.id ? 'bg-mint' : 'bg-white/60 hover:bg-mint/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold">{t.id}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="break-all font-mono text-xs font-semibold">{t.id}</span>
                 <Chip tone={t.status === 'halted' ? 'red' : 'lime'}>{t.status}</Chip>
               </div>
-              <p className="mt-2 text-sm font-medium">{t.summary || 'Autonomous triage run'}</p>
-              <p className="mt-1 text-xs text-ink/60">
+              <p className="mt-2 break-words text-sm font-medium">{t.summary || 'Autonomous triage run'}</p>
+              <p className="mt-1 break-words text-xs text-ink/60">
                 Trigger: {t.trigger} · {new Date(t.started_at).toLocaleString()}
               </p>
             </button>
           ))}
         </div>
 
-        <Card className="h-fit">
+        <Card className="h-fit min-w-0">
           <h2 className="flex items-center gap-2 font-semibold">
             <Activity size={17} /> Trace Step Inspector
           </h2>
@@ -72,23 +72,23 @@ export default function Traces() {
             <p className="mt-3 text-sm text-ink/60">Select a trace on the left to inspect its step-by-step execution receipt.</p>
           )}
           {!loadingDetail && selectedTrace && (
-            <div className="mt-4 space-y-3">
-              <div className="rounded-xl bg-canvas p-3 text-xs">
+            <div className="mt-4 min-w-0 space-y-3">
+              <div className="min-w-0 break-all rounded-xl bg-canvas p-3 text-xs">
                 <p><b>Trace ID:</b> {selectedTrace.id}</p>
                 <p><b>Status:</b> {selectedTrace.status}</p>
                 <p><b>Summary:</b> {selectedTrace.summary}</p>
               </div>
               <ol className="space-y-2">
                 {(selectedTrace.steps || []).map((step, i) => (
-                  <li key={i} className="rounded-xl bg-mint/60 p-3 text-xs">
-                    <div className="flex items-center justify-between gap-2">
+                  <li key={i} className="min-w-0 rounded-xl bg-mint/60 p-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5 font-semibold">
                         {step.status === 'blocked' ? <ShieldAlert size={14} className="text-alert" /> : <CheckCircle2 size={14} className="text-olive" />}
                         {step.step || `Step ${i + 1}`}
                       </span>
                       {step.duration_ms !== undefined && <span className="text-ink/60">{step.duration_ms} ms</span>}
                     </div>
-                    {step.detail && <p className="mt-1 text-ink/80">{typeof step.detail === 'string' ? step.detail : JSON.stringify(step.detail)}</p>}
+                    {step.detail && <p className="mt-1 break-words text-ink/80">{typeof step.detail === 'string' ? step.detail : JSON.stringify(step.detail)}</p>}
                   </li>
                 ))}
               </ol>

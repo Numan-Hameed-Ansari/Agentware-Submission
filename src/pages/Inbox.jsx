@@ -123,18 +123,18 @@ export default function Inbox({ standard = false }) {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-3">
-          <div className="flex min-h-10 items-center gap-3 px-1 text-sm">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="min-w-0 space-y-3">
+          <div className="flex min-h-10 flex-wrap items-center gap-2 px-1 text-sm">
             <input type="checkbox" className="accent-olive" aria-label="Select all"
               checked={allChecked} onChange={() => setChecked(allChecked ? [] : list.map((e) => e.id))} />
             {bulkIds.length === 0 ? <span className="text-ink/60">{list.length} email{list.length === 1 ? '' : 's'}</span> : (
-              <>
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{bulkIds.length} selected</span>
                 <Button variant="ghost" onClick={() => { patch(bulkIds, { read: true }); setChecked([]) }}><MailOpen size={14} />Mark read</Button>
                 <Button variant="ghost" onClick={() => move(bulkIds, 'archive')}><Archive size={14} />Archive</Button>
                 <Button variant="ghost" onClick={() => move(bulkIds, 'trash')}><Trash2 size={14} />Delete</Button>
-              </>
+              </div>
             )}
           </div>
           {list.length === 0 && <Card>{query || category !== 'All' || starredOnly ? 'No emails match these filters.' : `Nothing in ${folder}.`}</Card>}
@@ -145,15 +145,15 @@ export default function Inbox({ standard = false }) {
         </div>
 
         {selected && (
-          <div className={`${reading ? 'fixed inset-0 z-50 overflow-auto bg-canvas p-4' : 'hidden'} lg:sticky lg:top-20 lg:z-auto lg:block lg:h-fit lg:overflow-visible lg:bg-transparent lg:p-0`}>
+          <div className={`${reading ? 'fixed inset-0 z-50 overflow-auto bg-canvas p-4' : 'hidden'} min-w-0 lg:sticky lg:top-20 lg:z-auto lg:block lg:h-fit lg:overflow-visible lg:bg-transparent lg:p-0`}>
             <button className="mb-3 flex items-center gap-2 text-sm lg:hidden" onClick={() => setReading(false)}><ArrowLeft size={16} />Back to list</button>
-            <Card>
+            <Card className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="flex-1 text-xl font-semibold">{selected.subject}</h2>
+                <h2 className="flex-1 break-words text-xl font-semibold">{selected.subject}</h2>
                 {selected.replied && <Chip tone="mint">Replied</Chip>}
               </div>
-              <p className="mt-1 text-sm text-ink/60">{selected.from} · {selected.role} · {selected.time}</p>
-              <p className="mt-4 leading-relaxed">{selected.body}</p>
+              <p className="mt-1 break-words text-sm text-ink/60">{selected.from} · {selected.role} · {selected.time}</p>
+              <p className="mt-4 break-words leading-relaxed">{selected.body}</p>
 
               {!standard && (
               <div className="mt-4 rounded-xl bg-mint p-3 text-sm">
