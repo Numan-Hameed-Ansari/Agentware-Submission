@@ -37,4 +37,10 @@ export const api = {
   runAgent: () => request('/agent/run', { method: 'POST' }),
   getTraces: () => request('/agent/traces'),
   getTraceDetail: (traceId) => request(`/agent/traces/${traceId}`),
+  askChat: (message, history = []) =>
+    request('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history }),
+    }),
 }

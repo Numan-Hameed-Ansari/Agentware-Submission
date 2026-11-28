@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake, ShieldCheck, Activity } from 'lucide-react'
+import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake, ShieldCheck, Activity, MessageSquareQuote } from 'lucide-react'
 import { navCounts } from '../data/data.js'
 import { useInbox } from '../context/InboxContext.jsx'
 
 const AI_NAV = [
   { to: '/', label: 'Overview', icon: LayoutGrid },
   { to: '/inbox', label: 'Inbox Triage', icon: Inbox, count: navCounts.inbox },
+  { to: '/chat', label: 'AI Copilot Q&A', icon: MessageSquareQuote },
   { to: '/replies', label: 'Context-Aware Replies', icon: Bot, count: navCounts.replies },
   { to: '/calendar', label: 'Calendar Intelligence', icon: CalendarCheck, count: navCounts.calendar },
   { to: '/follow-ups', label: 'Follow-Up Manager', icon: Library, count: navCounts.followUps },

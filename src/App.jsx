@@ -10,6 +10,7 @@ import FollowUps from './pages/FollowUps.jsx'
 import DailyDigest from './pages/DailyDigest.jsx'
 import Approvals from './pages/Approvals.jsx'
 import Traces from './pages/Traces.jsx'
+import AssistantChat from './pages/AssistantChat.jsx'
 
 export default function App() {
   const [navOpen, setNavOpen] = useState(false)
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/follow-ups" element={<FollowUps />} />
             <Route path="/digest" element={<DailyDigest />} />
+            <Route path="/chat" element={<AssistantChat />} />
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/traces" element={<Traces />} />
           </Routes>
