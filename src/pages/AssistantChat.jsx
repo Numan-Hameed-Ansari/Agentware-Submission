@@ -74,7 +74,7 @@ export default function AssistantChat() {
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="flex h-[620px] flex-col rounded-2xl border border-ink/10 bg-white/70 p-4 shadow-sm">
+        <div className="flex h-[620px] flex-col rounded-2xl border border-ink/10 bg-surface p-4 shadow-sm">
           <div className="flex-1 space-y-4 overflow-y-auto p-2">
             {messages.map((m, idx) => (
               <div

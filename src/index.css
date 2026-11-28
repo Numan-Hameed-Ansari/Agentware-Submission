@@ -2,5 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-canvas font-sans text-ink antialiased; }
-:focus-visible { @apply outline outline-2 outline-olive; }
+:root {
+  --color-canvas: #e6fff0;
+  --color-side: #c9ffdc;
+  --color-card: #d4ffe4;
+  --color-mint: #a6f7c6;
+  --color-lime: #d9ec5a;
+  --color-olive: #5a6b00;
+  --color-ink: #0b2a1a;
+  --color-steel: #2e3832;
+  --color-slate: #4a4f52;
+  --color-alert: #c4161c;
+  --color-plum: #d58bd6;
+  --color-surface: rgba(255, 255, 255, 0.6);
+}
+
+.dark {
+  /* Deep emerald-slate dark mode matching the original palette contrast */
+  --color-canvas: #0b1712;
+  --color-side: #0e1e17;
+  --color-card: #152920;
+  --color-mint: #1a382a;
+  --color-lime: #b4cc35;
+  --color-olive: #8fa81f;
+  --color-ink: #e3f7ed;
+  --color-steel: #1b3328;
+  --color-slate: #254234;
+  --color-alert: #ff5459;
+  --color-plum: #a968ab;
+  --color-surface: rgba(21, 41, 32, 0.75);
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased transition-colors duration-200;
+}
+
+:focus-visible {
+  @apply outline outline-2 outline-olive;
+}

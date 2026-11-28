@@ -48,7 +48,7 @@ export default function Traces() {
               key={t.id}
               onClick={() => inspectTrace(t.id)}
               className={`w-full min-w-0 rounded-xl border border-ink/10 p-4 text-left transition-colors ${
-                selectedTrace?.id === t.id ? 'bg-mint' : 'bg-white/60 hover:bg-mint/50'
+                selectedTrace?.id === t.id ? 'bg-mint' : 'bg-surface hover:bg-mint/50'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,20 +1,23 @@
-// Palette sampled from the Stitch designs.
+// Palette driven by CSS variables for seamless light/dark mode support
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
       colors: {
-        canvas: '#e6fff0',
-        side: '#c9ffdc',
-        card: '#d4ffe4',
-        mint: '#a6f7c6',
-        lime: '#d9ec5a',
-        olive: '#5a6b00',
-        ink: '#0b2a1a',
-        slate: '#4a4f52',
-        alert: '#c4161c',
-        plum: '#d58bd6',
+        canvas: 'var(--color-canvas)',
+        side: 'var(--color-side)',
+        card: 'var(--color-card)',
+        mint: 'var(--color-mint)',
+        lime: 'var(--color-lime)',
+        olive: 'var(--color-olive)',
+        ink: 'var(--color-ink)',
+        steel: 'var(--color-steel)',
+        slate: 'var(--color-slate)',
+        alert: 'var(--color-alert)',
+        plum: 'var(--color-plum)',
+        surface: 'var(--color-surface)',
       },
     },
   },

@@ -3,7 +3,7 @@ const tones = {
   orchid: 'bg-orchid/40 text-purple-900', dark: 'bg-steel text-white'
 }
 export const Card = ({ className = '', children }) => (
-  <section className={`rounded-xl bg-white/60 border border-ink/10 p-5 ${className}`}>{children}</section>
+  <section className={`rounded-xl bg-surface border border-ink/10 p-5 ${className}`}>{children}</section>
 )
 export const Badge = ({ tone = 'lime', children }) => (
   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>
