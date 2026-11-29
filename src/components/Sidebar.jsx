@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake, ShieldCheck, Activity, MessageSquareQuote } from 'lucide-react'
+import { LayoutGrid, Inbox, Bot, CalendarCheck, Library, FileText, Mail, X, Snowflake, ShieldCheck, Activity, MessageSquareQuote, KeyRound } from 'lucide-react'
 import { navCounts } from '../data/data.js'
 import { useInbox } from '../context/InboxContext.jsx'
 
@@ -16,6 +16,7 @@ const AI_NAV = [
 const SAFETY_NAV = [
   { to: '/approvals', label: 'Safety & Approvals', icon: ShieldCheck },
   { to: '/traces', label: 'Execution Traces', icon: Activity },
+  { to: '/settings', label: 'BYOK & Settings', icon: KeyRound },
 ]
 
 function Item({ to, label, icon: Icon, count, dot, onClick }) {
@@ -66,7 +67,13 @@ export default function Sidebar({ open, onClose }) {
             <Item
               key={n.to}
               {...n}
-              count={n.to === '/approvals' ? pendingApprovalsCount || undefined : traces.length || undefined}
+              count={
+                n.to === '/approvals'
+                  ? pendingApprovalsCount || undefined
+                  : n.to === '/traces'
+                  ? traces.length || undefined
+                  : undefined
+              }
               onClick={onClose}
             />
           ))}

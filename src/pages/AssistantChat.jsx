@@ -3,22 +3,46 @@ import { Send, Bot, User, Sparkles, ShieldCheck } from 'lucide-react'
 import { api } from '../services/api.js'
 import { Button, Card, Chip, PageHeader } from '../components/UI.jsx'
 
+const STORAGE_KEY = 'mainalyzer_chat_history'
+
+const DEFAULT_MESSAGES = [
+  {
+    role: 'assistant',
+    content:
+      "Hello! I am your **MAINALYZER AI Copilot**.\n\nI have live visibility into your triaged inbox, scheduled meetings, and pending safety approvals. Ask me anything, or try one of the prompt suggestions below!",
+    model: 'mainalyzer-agent',
+  },
+]
+
 export default function AssistantChat() {
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content:
-        "Hello! I am your **MAINALYZER AI Copilot**.\n\nI have live visibility into your triaged inbox, scheduled meetings, and pending safety approvals. Ask me anything, or try one of the prompt suggestions below!",
-      model: 'mainalyzer-agent',
-    },
-  ])
+  const [messages, setMessages] = useState(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY)
+      return stored ? JSON.parse(stored) : DEFAULT_MESSAGES
+    } catch {
+      return DEFAULT_MESSAGES
+    }
+  })
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const endRef = useRef(null)
 
   useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
+    } catch {}
+  }, [messages])
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
+
+  const clearChat = () => {
+    setMessages(DEFAULT_MESSAGES)
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+    } catch {}
+  }
 
   const handleSend = async (textToSend) => {
     const q = textToSend || input
@@ -68,9 +92,14 @@ export default function AssistantChat() {
         title="AI Assistant & Q&A"
         sub="Ask any question about your inbox, scheduled meetings, or safety state. Grounded directly in real-time agent context."
       >
-        <span className="flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-badge-ink">
-          <Sparkles size={14} /> Gemini / Context-Engine Active
-        </span>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" className="text-xs" onClick={clearChat}>
+            Clear History
+          </Button>
+          <span className="flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-badge-ink">
+            <Sparkles size={14} /> Gemini / Context-Engine Active
+          </span>
+        </div>
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">

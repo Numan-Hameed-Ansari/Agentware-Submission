@@ -6,7 +6,7 @@
 
 ---
 
-## 📽️ Demo Video
+## 📽️ Demo Video (3 Minutes)
 
 > **[▶ Watch the 3-minute demo](<!-- PASTE YOUTUBE/LOOM LINK HERE -->)**
 
@@ -14,13 +14,13 @@
 
 ## 🚀 Quickstart (Under 15 Minutes, Zero Credentials Required)
 
-MAINALYZER runs completely offline in **Mock Mode** by default so judges and reviewers can test the complete autonomous agent workflow immediately — no Google Workspace OAuth or cloud API credentials needed.
+MAINALYZER runs completely offline in **Mock Mode** by default so judges and reviewers can test the complete autonomous agent workflow immediately — **no API keys, OAuth setup, or manual `.env` creation required**.
 
 ### Prerequisites
-- Python 3.10+
-- Node.js 18+ and npm
+- **Python 3.10+** (verified on Python 3.14)
+- **Node.js 18+** and **npm**
 
-### 1. Clone & Install
+### 1. Clone & Install Dependencies
 
 ```bash
 git clone https://github.com/Numan-Hameed-Ansari/Agentware-Submission.git
@@ -29,160 +29,129 @@ pip install -r backend/requirements.txt
 npm install
 ```
 
-### 2. Start Backend Server
+### 2. Start the Backend Server (Terminal 1)
 
+**Windows (PowerShell):**
 ```powershell
-# From repository root:
 $env:PYTHONPATH="backend"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-- Swagger API Docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+**macOS / Linux:**
+```bash
+PYTHONPATH=backend python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-### 3. Start Frontend Dashboard
+- Swagger API Docs: **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**
 
-```powershell
-# From repository root (new terminal):
+### 3. Start the Frontend Dashboard (Terminal 2)
+
+```bash
 npm run dev
 ```
 
-- Dashboard: **[http://localhost:3000](http://localhost:3000)**
+- Open Dashboard: **[http://localhost:3000](http://localhost:3000)**
 
-### 4. (Optional) Enable Gemini AI
-
-To use real LLM-powered triage and replies instead of the built-in rule engine, create a `.env` file:
-
-```
-GEMINI_API_KEY=your_key_here
-MOCK_MODE=True
-```
-
-The agent works fully without an API key — the rule-based engine handles triage, replies, and calendar analysis autonomously.
+> **Zero-Error Tip:** Always start the Backend Server (port `8000`) before using the Dashboard (port `3000`). Vite automatically proxies `/api` requests to `http://127.0.0.1:8000`.
 
 ---
 
-## ✨ Features
+## 🔑 Bring Your Own Key (1-Click Web UI — No Manual `.env` Editing)
 
-| Feature | Description |
+MAINALYZER works **fully out of the box** in Mock Mode. To unlock live Gemini AI responses or real Gmail/Google Calendar sync:
+
+1. Open **[http://localhost:3000/settings](http://localhost:3000/settings)** (or click **BYOK & Settings** in the sidebar).
+2. Paste your **Gemini API Key** (free tier from [Google AI Studio](https://aistudio.google.com/)) and/or **Google Workspace OAuth** credentials.
+3. Click **Save Settings** — keys are activated immediately in memory and persisted locally to a gitignored `.env` file.
+
+| Setting | Required? | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | No | Enables live Gemini AI (`gemini-3.5-flash-lite` / `gemini-3.5-flash`) for Q&A chat and custom reply drafting |
+| `OPENAI_API_KEY` | No | Optional alternative LLM key |
+| `LLM_PROVIDER` | No | `mock` (default, offline), `gemini`, or `openai` |
+| `GOOGLE_CLIENT_ID` / `SECRET` / `REFRESH_TOKEN` | No | Connects real Gmail & Google Calendar when `MOCK_MODE=False` |
+| `MOCK_MODE` | No | `True` (default) uses safe built-in data; `False` uses real Google APIs |
+
+> **🔒 Security Guarantee:** `.env` and `*.db` are strictly listed in `.gitignore`. No API keys or personal tokens are ever committed to the repository.
+
+---
+
+## ✨ Key Features
+
+| Feature | What It Does |
 |---|---|
-| **Inbox Triage** | Autonomous email classification (Urgent / Action Required / FYI / Spam) with priority scoring |
-| **Smart Reply Studio** | AI-generated context-aware email replies with one-click approve/edit/reject |
-| **Calendar Intelligence** | Conflict detection, scheduling optimization, and meeting prep summaries |
-| **Follow-Up Tracker** | Auto-detects stale threads and surfaces actionable reminders |
-| **Daily Digest** | Morning briefing with email summary, calendar overview, and pending items |
-| **AI Chat Assistant** | Natural-language Q&A about your inbox, calendar, and agent status |
-| **Autonomous Cycle** | One-click "Run Autonomous Cycle" triggers the full LangGraph pipeline end-to-end |
-| **Kill Switch** | Instant emergency stop — halts all agent actions immediately |
-| **Approval Queue** | Human-in-the-loop gate for sensitive actions (external sends, calendar changes) |
-| **Execution Traces** | Full per-step timing and decision audit trail for every agent run |
-| **Trap Pack Defense** | Prompt injection isolation, control-character stripping, PII sanitization |
-| **Immutable Audit Log** | Append-only database recording every actor, action, timestamp, and status |
+| **Overview & Autonomous Cycle** | One-click **Run Autonomous Cycle** runs the full LangGraph pipeline (sanitize → triage → draft → calendar check → safety gate) |
+| **Inbox Triage & Standard Inbox** | AI-sorted inbox with categories, inline **Sent Activity** thread history, **Sent** folder, **Compose**, and **Forward to accounting** |
+| **AI Copilot Q&A** | Persistent chat history grounded in live inbox, calendar, follow-ups, and safety state (works both offline and with Gemini) |
+| **Context-Aware Replies** | Generate Concise / Formal / Action-Driven replies from extracted thread context **or your own custom pasted text**, then **Review & send** directly |
+| **Calendar Intelligence** | Detects meeting conflicts, lets you pick a resolution slot and **add it directly to your confirmed calendar**, plus manual event creation |
+| **Follow-Up Manager** | Tracks overdue threads with **Draft quick nudge** (editable AI nudge + direct send), Snooze 24h, and Mark Done |
+| **Daily Digest** | Plain-English daily summary of urgent emails, approvals, meetings, and focus blocks |
+| **Safety & Approvals** | Human-in-the-loop approval queue for sensitive actions, **Emergency Stop (Kill Switch)**, and **Activity History** |
+| **AI Activity Log (Traces)** | Step-by-step execution receipts proving unattended LangGraph runs and Trap Pack sanitization |
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌──────────────────────────────────────┐
-│          React + Tailwind UI         │
-│  Dashboard · Inbox · ReplyStudio    │
-│  Calendar · FollowUps · Digest      │
-│  Chat · Approvals · Traces          │
-├──────────────────────────────────────┤
-│           Vite Dev Proxy             │
-│         /api → :8000                 │
-├──────────────────────────────────────┤
-│        FastAPI Backend (:8000)       │
-│  REST API · Safety Engine · Tracer   │
-├──────────────────────────────────────┤
-│      LangGraph Orchestration         │
-│  triage → classify → route →        │
-│  reply_draft → calendar_check →     │
-│  followup_scan → digest_build →     │
-│  approval_gate → execute            │
-├──────────────────────────────────────┤
-│    Provider Layer (Mock / Google)    │
-│  MockProvider (default, offline)     │
-│  GoogleProvider (OAuth, optional)    │
-├──────────────────────────────────────┤
-│         SQLite Database              │
-│  Emails · Events · Approvals ·      │
-│  Audit Logs · Execution Traces      │
-└──────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│          React + Tailwind UI (:3000)         │
+│  Overview · Inbox Triage · AI Copilot Q&A    │
+│  Replies · Calendar · Follow-Ups · Digest    │
+│  Safety & Approvals · AI Activity Log · BYOK │
+├──────────────────────────────────────────────┤
+│         Vite Proxy (/api → :8000)            │
+├──────────────────────────────────────────────┤
+│        FastAPI Backend (:8000)               │
+│  REST API · Safety Engine · Tracer · Chat    │
+├──────────────────────────────────────────────┤
+│      LangGraph Autonomous Pipeline           │
+│  sanitize (Trap Pack) → triage → draft →     │
+│  calendar_check → approval_gate → execute    │
+├──────────────────────────────────────────────┤
+│    Provider Layer (Mock / Google Workspace)  │
+│  MockProvider (default, offline)             │
+│  GoogleProvider (OAuth, optional)            │
+├──────────────────────────────────────────────┤
+│         SQLite Database (mainalyzer.db)      │
+│  Emails · Events · Approvals · Audit · Trace │
+└──────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🧪 Running Tests (27/27 Pass)
+## 🧪 Automated Test Suite (27/27 Passing)
 
 ```powershell
 $env:PYTHONPATH="backend"
 python -m pytest backend/tests -v
 ```
 
-Tests cover: LangGraph triage pipeline, safety permission routing, calendar conflict resolution, Trap Pack prompt injection defense, audit trail integrity, and API endpoint contracts.
+Covers: LangGraph triage pipeline, safety permission gates, Kill Switch enforcement, calendar conflict resolution, **Trap Pack adversarial prompt injection defense**, immutable audit log integrity, and API endpoint contracts.
 
 ---
 
-## 🏆 Hackathon Rubric Alignment
+## 🏆 Agentware 2026 Hackathon Rubric Alignment
 
-| Criterion | Weight | How MAINALYZER Addresses It |
+| Criterion | Weight | How MAINALYZER Meets It |
 |---|---|---|
-| **Autonomy** | 30% | LangGraph pipeline runs end-to-end with zero human input. One-click "Run Autonomous Cycle" triggers triage → classify → reply → calendar → follow-up → digest. Full execution traces prove unattended operation. |
-| **Usefulness** | 25% | Triages real email patterns, drafts contextual replies, detects calendar conflicts, tracks follow-ups, generates daily digest — all from a single dashboard. |
-| **Reliability** | 20% | 27/27 tests passing. Deterministic fallback engine works without any API keys. Kill switch + approval queue prevent runaway actions. Graceful error handling throughout. |
-| **Engineering** | 15% | Clean separation: React UI → FastAPI → LangGraph → Provider Layer → SQLite. Typed models (SQLModel/Pydantic). Modular node-based graph. Comprehensive docs (AGENT.md, SAFETY.md, ARCHITECTURE.md, API_CONTRACTS.md). |
-| **Demo** | 10% | 3-minute video walkthrough covering autonomous cycle, safety guardrails, and live mock-mode operation. |
-| **Safety Bonus** | +4 pts | Kill switch, deterministic permission engine, Trap Pack defense (prompt injection isolation), immutable audit trail, PII sanitization. See [SAFETY.md](SAFETY.md). |
+| **Autonomy** | 30% | End-to-end LangGraph pipeline executes unattended triage, reply drafting, conflict detection, and digest generation with verifiable execution traces. |
+| **Usefulness** | 25% | Full inbox triage, Sent tracking, custom-text AI reply studio, one-click calendar conflict resolution, follow-up nudges, and live Q&A copilot. |
+| **Reliability** | 20% | 27/27 automated tests pass; deterministic offline engine works with zero external keys; graceful fallback and persistent state. |
+| **Engineering** | 15% | Clean separation of concerns (React → FastAPI → LangGraph → Provider abstraction → SQLite), typed SQLModel/Pydantic schemas, and full documentation. |
+| **Demo** | 10% | 3-minute walkthrough demonstrating autonomous cycle, safety guardrails, and live operation. |
+| **Safety Bonus** | +4 pts | Emergency Kill Switch, deterministic human approval gate, Trap Pack prompt injection sanitizer, and append-only audit trail. See [SAFETY.md](SAFETY.md). |
 
 ---
 
-## 📄 Documentation
+## 📄 Mandatory & Technical Documentation
 
-| Document | Purpose |
-|---|---|
-| [AGENT.md](AGENT.md) | Agent architecture, LangGraph state machine, typed tools, model configurations |
-| [SAFETY.md](SAFETY.md) | Permission gates, kill switch, prompt injection defense, audit trail |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | End-to-end technical blueprints and data flow |
-| [API_CONTRACTS.md](API_CONTRACTS.md) | REST JSON endpoint contracts |
-| [PROJECT_TRACKER.md](PROJECT_TRACKER.md) | Incremental development record |
-
----
-
-## 🗂️ Project Structure
-
-```
-Agentware-Submission/
-├── backend/
-│   ├── app/
-│   │   ├── agent/          # LangGraph nodes & orchestration
-│   │   ├── api/            # FastAPI route handlers
-│   │   ├── providers/      # Mock & Google email/calendar providers
-│   │   ├── safety/         # Permission engine, audit, sanitizer
-│   │   ├── tracer/         # Execution trace engine
-│   │   ├── config.py       # Settings (MOCK_MODE, keys)
-│   │   ├── database.py     # SQLite engine
-│   │   ├── main.py         # FastAPI app entrypoint
-│   │   └── models.py       # SQLModel schemas
-│   ├── tests/              # 27 pytest tests
-│   └── requirements.txt
-├── src/
-│   ├── components/         # Navbar, Sidebar, UI primitives
-│   ├── context/            # InboxContext (global state)
-│   ├── pages/              # Dashboard, Inbox, ReplyStudio, Calendar,
-│   │                       # FollowUps, DailyDigest, Approvals,
-│   │                       # Traces, AssistantChat
-│   └── services/           # API client (api.js)
-├── AGENT.md
-├── SAFETY.md
-├── ARCHITECTURE.md
-├── API_CONTRACTS.md
-├── PROJECT_TRACKER.md
-├── LICENSE                 # MIT
-├── package.json
-├── vite.config.js
-└── tailwind.config.js
-```
+- **[AGENT.md](AGENT.md)** — Agent architecture, LangGraph state machine, typed tools, and model routing
+- **[SAFETY.md](SAFETY.md)** — Permission gates, Emergency Stop / Kill Switch, Trap Pack defense, and audit trail
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — End-to-end system blueprints
+- **[API_CONTRACTS.md](API_CONTRACTS.md)** — REST JSON endpoint contracts
+- **[PROJECT_TRACKER.md](PROJECT_TRACKER.md)** — Incremental development log
 
 ---
 

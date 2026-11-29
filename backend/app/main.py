@@ -10,6 +10,7 @@ from app.api.inbox_calendar import router as inbox_calendar_router
 from app.api.digest import router as digest_router
 from app.api.agent import router as agent_router
 from app.api.chat import router as chat_router
+from app.api.settings import router as settings_router
 
 
 @asynccontextmanager
@@ -43,6 +44,7 @@ app.include_router(inbox_calendar_router, prefix=settings.API_V1_STR)
 app.include_router(digest_router, prefix=settings.API_V1_STR)
 app.include_router(agent_router, prefix=settings.API_V1_STR)
 app.include_router(chat_router, prefix=settings.API_V1_STR)
+app.include_router(settings_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

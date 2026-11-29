@@ -3,7 +3,7 @@ const tones = {
   mint: 'bg-mint text-ink',
   pane: 'bg-pane text-ink',
   plum: 'bg-plum/40 text-ink',
-  red: 'bg-red-100 text-alert',
+  red: 'bg-red-100 text-red-900',
   orchid: 'bg-plum/40 text-ink',
   dark: 'bg-steel text-white',
 }
@@ -24,7 +24,7 @@ export const Btn = ({ variant = 'ghost', className = '', ...p }) => (
       variant === 'dark'
         ? 'bg-steel text-white hover:opacity-90'
         : variant === 'danger'
-        ? 'bg-red-100 text-alert hover:bg-red-200'
+        ? 'bg-red-100 text-red-900 hover:bg-red-200'
         : variant === 'soft'
         ? 'bg-mint text-ink hover:bg-lime'
         : 'bg-pane text-ink hover:bg-mint/70'

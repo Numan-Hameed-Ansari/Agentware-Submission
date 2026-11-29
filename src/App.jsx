@@ -11,6 +11,7 @@ import DailyDigest from './pages/DailyDigest.jsx'
 import Approvals from './pages/Approvals.jsx'
 import Traces from './pages/Traces.jsx'
 import AssistantChat from './pages/AssistantChat.jsx'
+import Settings from './pages/Settings.jsx'
 
 export default function App() {
   const [navOpen, setNavOpen] = useState(false)
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/chat" element={<AssistantChat />} />
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/traces" element={<Traces />} />
+            <Route path="/settings" element={<Settings />} />
           </Routes>
         </main>
       </div>

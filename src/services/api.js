@@ -20,7 +20,19 @@ export const api = {
     }),
 
   getEmails: () => request('/inbox/emails'),
+  sendEmail: (payload) =>
+    request('/inbox/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
   getCalendarEvents: () => request('/calendar/events'),
+  createCalendarEvent: (payload) =>
+    request('/calendar/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
 
   getApprovals: (status = 'pending') =>
     request(status ? `/approvals?status=${encodeURIComponent(status)}` : '/approvals'),
@@ -42,5 +54,18 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, history }),
+    }),
+  generateReply: (payload) =>
+    request('/chat/generate-reply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getKeys: () => request('/settings/keys'),
+  updateKeys: (keys) =>
+    request('/settings/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(keys),
     }),
 }

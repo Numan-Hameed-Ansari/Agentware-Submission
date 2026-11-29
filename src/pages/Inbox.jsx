@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Archive, Trash2, MailOpen, Mail, Sparkles, AlarmClock, ArrowLeft, Send, RotateCcw, Star } from 'lucide-react'
+import { Archive, Trash2, MailOpen, Mail, Sparkles, AlarmClock, ArrowLeft, Send, RotateCcw, Star, Plus, RefreshCw, CheckCircle2, X } from 'lucide-react'
 import { categories } from '../data/data.js'
 import { useInbox } from '../context/InboxContext.jsx'
 import EmailItem from '../components/EmailItem.jsx'
 import Toast from '../components/Toast.jsx'
 import { Button, Card, Chip, PageHeader, Tabs } from '../components/UI.jsx'
 
-const FOLDERS = { Inbox: 'inbox', Snoozed: 'snoozed', Archive: 'archive', Trash: 'trash' }
-const VERBS = { inbox: 'Restored', snoozed: 'Snoozed', archive: 'Archived', trash: 'Deleted' }
+const FOLDERS = { Inbox: 'inbox', Sent: 'sent', Snoozed: 'snoozed', Archive: 'archive', Trash: 'trash' }
+const VERBS = { inbox: 'Restored', sent: 'Sent', snoozed: 'Snoozed', archive: 'Archived', trash: 'Deleted' }
 const RANK = { Urgent: 0, Finance: 1, 'Work / Projects': 2, Newsletters: 3, Spam: 4 }
 const SORTS = {
   Newest: (a, b) => a.minutes - b.minutes,
@@ -18,7 +18,7 @@ const SORTS = {
 
 // `standard` = plain mailbox view: no AI categories, reasoning or one-click AI actions.
 export default function Inbox({ standard = false }) {
-  const { emails, patch, unread } = useInbox()
+  const { emails, patch, unread, sendEmailMessage, refreshAll } = useInbox()
   const navigate = useNavigate()
   const replyRef = useRef(null)
 
@@ -32,6 +32,11 @@ export default function Inbox({ standard = false }) {
   const [checked, setChecked] = useState([])
   const [reply, setReply] = useState('')
   const [toast, setToast] = useState(null)
+  const [composing, setComposing] = useState(false)
+  const [composeTo, setComposeTo] = useState('')
+  const [composeSubject, setComposeSubject] = useState('')
+  const [composeBody, setComposeBody] = useState('')
+  const [syncing, setSyncing] = useState(false)
   const closeToast = useCallback(() => setToast(null), [])
 
   const list = useMemo(() => emails
@@ -66,10 +71,44 @@ export default function Inbox({ standard = false }) {
     notify(msg, () => prev.forEach(([id, f]) => patch(id, { folder: f })))
   }
 
-  const sendReply = () => {
-    patch(selected.id, { replied: true })
-    notify(`Reply sent to ${selected.from}`)
+  const sendReply = async () => {
+    if (!selected || !reply.trim()) return
+    await sendEmailMessage({
+      to: selected.from,
+      subject: selected.subject.startsWith('Re:') ? selected.subject : `Re: ${selected.subject}`,
+      body: reply.trim(),
+      replyToId: selected.id,
+      actionType: 'Reply',
+    })
+    notify(`Reply sent to ${selected.from} — saved in thread & Sent folder`)
     setReply('')
+  }
+
+  const handleComposeSend = async (e) => {
+    e.preventDefault()
+    if (!composeTo.trim() || !composeSubject.trim() || !composeBody.trim()) return
+    await sendEmailMessage({
+      to: composeTo.trim(),
+      subject: composeSubject.trim(),
+      body: composeBody.trim(),
+      actionType: 'New Email',
+    })
+    setComposing(false)
+    setComposeTo('')
+    setComposeSubject('')
+    setComposeBody('')
+    setFolder('Sent')
+    notify(`Email sent to ${composeTo.trim()}!`)
+  }
+
+  const handleSync = async () => {
+    setSyncing(true)
+    try {
+      await refreshAll()
+      notify('Inbox synced with latest emails.')
+    } finally {
+      setSyncing(false)
+    }
   }
 
   // Keyboard shortcuts: j/k move, e archive, # delete, u toggle read.
@@ -94,7 +133,20 @@ export default function Inbox({ standard = false }) {
       { label: 'Draft smart reply', variant: 'dark', run: () => navigate('/replies') },
       { label: 'Send to calendar', variant: 'soft', run: () => navigate('/calendar') },
     ],
-    Finance: [{ label: 'Forward to accounting', variant: 'dark', run: () => notify('Forwarded to accounting@yourcompany.com') }],
+    Finance: [{
+      label: 'Forward to accounting',
+      variant: 'dark',
+      run: async () => {
+        await sendEmailMessage({
+          to: 'accounting@yourcompany.com',
+          subject: `Fwd: ${selected.subject}`,
+          body: `Forwarded for accounting review:\n\nFrom: ${selected.from}\nSubject: ${selected.subject}\n\n${selected.body}`,
+          replyToId: selected.id,
+          actionType: 'Forwarded',
+        })
+        notify('Forwarded to accounting@yourcompany.com — visible in thread & Sent folder')
+      },
+    }],
     Newsletters: [{ label: 'Unsubscribe', variant: 'soft', run: () => move([selected.id], 'archive', `Unsubscribed from ${selected.from}`) }],
     Spam: [{ label: 'Block sender & purge', variant: 'danger', run: () => move([selected.id], 'trash', `Blocked ${selected.from}`) }],
   }[selected.category] ?? []
@@ -103,9 +155,58 @@ export default function Inbox({ standard = false }) {
 
   return (
     <>
-      <PageHeader title={standard ? 'Inbox' : 'Inbox Triage'} sub={standard ? 'All your mail in one place. Click an email to read it.' : 'Emails sorted by sender intent, subject and body context. Click an email to read it, or use j / k to move and e to archive.'}>
-        <Chip>{unread} unread</Chip>
+      <PageHeader title={standard ? 'Inbox' : 'Inbox Triage'} sub={standard ? 'All your mail in one place. Click an email to read it or compose a new message.' : 'Emails sorted by sender intent, subject and body context. Click an email to read it, or use j / k to move and e to archive.'}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="ghost" onClick={handleSync} disabled={syncing}>
+            <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Syncing…' : 'Sync'}
+          </Button>
+          <Button variant="dark" onClick={() => setComposing((c) => !c)}>
+            <Plus size={15} /> Compose
+          </Button>
+          <Chip>{unread} unread</Chip>
+        </div>
       </PageHeader>
+
+      {composing && (
+        <Card className="mb-4 border border-olive/30">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold text-ink">New Email</h2>
+            <button onClick={() => setComposing(false)} aria-label="Close compose" className="text-ink/60 hover:text-ink">
+              <X size={18} />
+            </button>
+          </div>
+          <form onSubmit={handleComposeSend} className="space-y-3">
+            <input
+              type="email"
+              required
+              value={composeTo}
+              onChange={(e) => setComposeTo(e.target.value)}
+              placeholder="To (e.g., colleague@company.com)"
+              className="w-full rounded-xl bg-canvas px-3 py-2 text-sm outline-none"
+            />
+            <input
+              type="text"
+              required
+              value={composeSubject}
+              onChange={(e) => setComposeSubject(e.target.value)}
+              placeholder="Subject"
+              className="w-full rounded-xl bg-canvas px-3 py-2 text-sm outline-none"
+            />
+            <textarea
+              required
+              rows={4}
+              value={composeBody}
+              onChange={(e) => setComposeBody(e.target.value)}
+              placeholder="Write your message..."
+              className="w-full resize-none rounded-xl bg-canvas p-3 text-sm outline-none"
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setComposing(false)}>Cancel</Button>
+              <Button type="submit" variant="dark"><Send size={14} /> Send Email</Button>
+            </div>
+          </form>
+        </Card>
+      )}
 
       <div className="mb-4 space-y-3">
         <Tabs items={Object.keys(FOLDERS)} value={folder} onChange={changeFolder} />
@@ -153,7 +254,24 @@ export default function Inbox({ standard = false }) {
                 {selected.replied && <Chip tone="mint">Replied</Chip>}
               </div>
               <p className="mt-1 break-words text-sm text-ink/60">{selected.from} · {selected.role} · {selected.time}</p>
-              <p className="mt-4 break-words leading-relaxed">{selected.body}</p>
+              <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{selected.body}</p>
+
+              {selected.sentMessages?.length > 0 && (
+                <div className="mt-4 space-y-2 rounded-xl border border-olive/30 bg-lime/25 p-3">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-badge-ink">
+                    <CheckCircle2 size={14} /> Sent Activity ({selected.sentMessages.length})
+                  </p>
+                  {selected.sentMessages.map((msg, i) => (
+                    <div key={i} className="rounded-lg bg-canvas p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink/60">
+                        <span className="font-semibold text-ink">{msg.actionType} → {msg.to}</span>
+                        <span>{msg.time}</span>
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-ink/90">{msg.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {!standard && (
               <div className="mt-4 rounded-xl bg-mint p-3 text-sm">

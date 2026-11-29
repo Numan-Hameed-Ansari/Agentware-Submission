@@ -43,8 +43,19 @@ function formatBackendEmail(e, idx) {
   }
 }
 
+const SENT_STORAGE_KEY = 'mainalyzer_sent_emails'
+
+function loadStoredSent() {
+  try {
+    const raw = localStorage.getItem(SENT_STORAGE_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
 export function InboxProvider({ children }) {
-  const [emails, setEmails] = useState(seed)
+  const [emails, setEmails] = useState(() => [...loadStoredSent(), ...seed])
   const [systemStatus, setSystemStatus] = useState({
     project: 'MAINALYZER',
     status: 'healthy',
@@ -74,7 +85,19 @@ export function InboxProvider({ children }) {
       ])
       setSystemStatus(status)
       if (Array.isArray(backendEmails) && backendEmails.length > 0) {
-        setEmails(backendEmails.map(formatBackendEmail))
+        const formatted = backendEmails.map(formatBackendEmail)
+        const storedSent = loadStoredSent()
+        setEmails((prev) => {
+          const replyMap = new Map(prev.map((e) => [e.id, e.sentMessages || []]))
+          const mergedBackend = formatted.map((e) => ({
+            ...e,
+            replied: (replyMap.get(e.id)?.length || 0) > 0,
+            sentMessages: replyMap.get(e.id) || [],
+          }))
+          const existingIds = new Set(mergedBackend.map((e) => e.id))
+          const uniqueSent = storedSent.filter((s) => !existingIds.has(s.id))
+          return [...uniqueSent, ...mergedBackend]
+        })
       }
       setApprovals(Array.isArray(pendingApprovals) ? pendingApprovals : [])
       setTraces(Array.isArray(traceList) ? traceList : [])
@@ -127,6 +150,62 @@ export function InboxProvider({ children }) {
     [refreshAll]
   )
 
+  const sendEmailMessage = useCallback(
+    async ({ to, subject, body, replyToId = null, actionType = 'Reply' }) => {
+      try {
+        await api.sendEmail({
+          recipient: to,
+          subject,
+          body_text: body,
+          reply_to_id: replyToId ? String(replyToId) : null,
+        })
+      } catch {
+        // Still record locally in UI even if backend is offline
+      }
+
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      const sentRecord = {
+        id: `sent_${Date.now()}`,
+        folder: 'sent',
+        starred: false,
+        from: 'Me (me@work.com)',
+        role: `To: ${to}`,
+        time: 'Just now',
+        minutes: 0,
+        category: 'Work / Projects',
+        read: true,
+        replied: true,
+        match: 100,
+        subject,
+        body,
+        reason: `${actionType} sent by you at ${timestamp}.`,
+        sentMessages: [],
+      }
+
+      try {
+        const prevStored = loadStoredSent()
+        localStorage.setItem(SENT_STORAGE_KEY, JSON.stringify([sentRecord, ...prevStored].slice(0, 50)))
+      } catch {}
+
+      setEmails((list) => {
+        const updated = list.map((e) => {
+          if (replyToId && e.id === replyToId) {
+            const nextMsgs = [
+              ...(e.sentMessages || []),
+              { to, subject, body, actionType, time: timestamp },
+            ]
+            return { ...e, replied: true, sentMessages: nextMsgs }
+          }
+          return e
+        })
+        return [sentRecord, ...updated]
+      })
+
+      return sentRecord
+    },
+    []
+  )
+
   const value = useMemo(() => {
     const inbox = emails.filter((e) => e.folder === 'inbox')
     const pendingApprovalsCount = approvals.filter((a) => a.status === 'pending').length
@@ -149,6 +228,7 @@ export function InboxProvider({ children }) {
       toggleKillSwitch,
       runAutonomousCycle,
       decideApproval,
+      sendEmailMessage,
     }
   }, [
     emails,
@@ -166,6 +246,7 @@ export function InboxProvider({ children }) {
     toggleKillSwitch,
     runAutonomousCycle,
     decideApproval,
+    sendEmailMessage,
   ])
 
   return <InboxContext.Provider value={value}>{children}</InboxContext.Provider>

@@ -27,7 +27,7 @@ export default function Navbar({ onMenu }) {
       <button
         onClick={toggleKillSwitch}
         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-          killed ? 'bg-alert text-white' : 'bg-lime text-badge-ink hover:bg-red-100 hover:text-alert'
+          killed ? 'bg-alert text-white' : 'bg-lime text-badge-ink hover:bg-red-100 hover:text-red-900'
         }`}
         title="Toggle Emergency Safety Kill Switch"
       >
