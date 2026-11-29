@@ -54,7 +54,7 @@ export default function DailyDigest() {
               {fallbackDigest.directives.map((d) => (
                 <li key={d}>
                   <button onClick={() => toggle(d)} className="flex w-full items-center gap-3 rounded-xl bg-canvas p-3 text-left text-sm">
-                    <span className={`grid h-5 w-5 place-items-center rounded-full border ${done.includes(d) ? 'border-olive bg-olive text-white' : 'border-ink/30'}`}>{done.includes(d) && <Check size={12} />}</span>
+                    <span className={`grid h-5 w-5 place-items-center rounded-full border ${done.includes(d) ? 'border-accent bg-accent text-accent-ink' : 'border-ink/30'}`}>{done.includes(d) && <Check size={12} />}</span>
                     <span className={done.includes(d) ? 'line-through opacity-50' : ''}>{d}</span>
                   </button>
                 </li>

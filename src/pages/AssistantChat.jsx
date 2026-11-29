@@ -68,7 +68,7 @@ export default function AssistantChat() {
         title="AI Assistant & Q&A"
         sub="Ask any question about your inbox, scheduled meetings, or safety state. Grounded directly in real-time agent context."
       >
-        <span className="flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-olive">
+        <span className="flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-badge-ink">
           <Sparkles size={14} /> Gemini / Context-Engine Active
         </span>
       </PageHeader>

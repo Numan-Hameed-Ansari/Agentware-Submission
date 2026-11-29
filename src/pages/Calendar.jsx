@@ -4,7 +4,7 @@ import { meetings, dayMarkers, schedule } from '../data/data.js'
 import { addDays, startOfWeek, isoKey, isoWeek, rangeTitle } from '../utils/dates.js'
 import { Button, Card, Chip, PageHeader } from '../components/UI.jsx'
 
-const markerStyle = { conflict: 'bg-red-200 text-alert', busy: 'bg-lime' }
+const markerStyle = { conflict: 'bg-red-200 text-alert', busy: 'bg-lime text-badge-ink' }
 
 export default function Calendar() {
   const meeting = meetings[0]
@@ -77,7 +77,7 @@ export default function Calendar() {
           <p className="mt-5 text-sm font-medium">Tomorrow, {addDays(today, 1).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</p>
           <ul className="mt-2 space-y-2 text-sm">
             {schedule.map((s) => (
-              <li key={s.title} className={`rounded-xl p-3 ${s.state === 'Conflict' ? 'bg-red-100 text-alert' : 'bg-mint/60'}`}>
+              <li key={s.title} className={`rounded-xl p-3 ${s.state === 'Conflict' ? 'bg-red-100 text-alert' : 'bg-mint/60 text-ink'}`}>
                 <p className="font-medium">{s.title}</p><p className="text-xs opacity-70">{s.time} · {s.state}</p>
               </li>
             ))}

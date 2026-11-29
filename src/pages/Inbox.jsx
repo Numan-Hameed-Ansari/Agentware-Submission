@@ -117,7 +117,7 @@ export default function Inbox({ standard = false }) {
             {Object.keys(SORTS).map((s) => <option key={s}>{s}</option>)}
           </select>
           <button onClick={() => setStarredOnly(!starredOnly)} aria-pressed={starredOnly}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${starredOnly ? 'bg-olive text-white' : 'bg-card'}`}>
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${starredOnly ? 'bg-accent text-accent-ink' : 'bg-card text-ink'}`}>
             <Star size={14} />Starred
           </button>
         </div>

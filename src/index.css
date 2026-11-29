@@ -3,42 +3,23 @@
 @tailwind utilities;
 
 :root {
-  /* Light mode (RGB channels) */
-  --canvas-rgb: 230, 255, 240;
-  --side-rgb: 201, 255, 220;
-  --card-rgb: 212, 255, 228;
-  --mint-rgb: 166, 247, 198;
-  --lime-rgb: 217, 236, 90;
-  --olive-rgb: 90, 107, 0;
-  --ink-rgb: 11, 42, 26;
-  --steel-rgb: 46, 56, 50;
-  --slate-rgb: 74, 79, 82;
-  --alert-rgb: 196, 22, 28;
-  --plum-rgb: 213, 139, 214;
+  --canvas-rgb: 230, 255, 240;     /* #e6fff0 */
+  --side-rgb: 201, 255, 220;       /* #c9ffdc */
+  --card-rgb: 212, 255, 228;       /* #d4ffe4 */
+  --pane-rgb: 212, 255, 228;       /* #d4ffe4 */
+  --mint-rgb: 166, 247, 198;       /* #a6f7c6 */
+  --lime-rgb: 217, 236, 90;        /* #d9ec5a */
+  --olive-rgb: 90, 107, 0;         /* #5a6b00 */
+  --ink-rgb: 11, 42, 26;           /* #0b2a1a */
+  --steel-rgb: 46, 56, 50;         /* #2e3832 */
+  --slate-rgb: 74, 79, 82;         /* #4a4f52 */
+  --alert-rgb: 196, 22, 28;        /* #c4161c */
+  --plum-rgb: 213, 139, 214;       /* #d58bd6 */
   --surface-rgb: 255, 255, 255;
-  --surface-alpha: 0.6;
-}
-
-html.dark, :root.dark, body.dark {
-  /* Dark mode from user specification:
-     Stripe 1 (Deep Navy/Teal): #092328 -> 9, 35, 40
-     Stripe 2 (Dark Sea Green): #12544f -> 18, 84, 79
-     Stripe 3 (Emerald Green):  #2a835f -> 42, 131, 95
-     Stripe 4 (Sage / Light):   #8bbb92 -> 139, 187, 146
-  */
-  --canvas-rgb: 9, 35, 40;
-  --side-rgb: 7, 27, 31;
-  --card-rgb: 18, 84, 79;
-  --mint-rgb: 23, 101, 95;
-  --lime-rgb: 42, 131, 95;
-  --olive-rgb: 139, 187, 146;
-  --ink-rgb: 240, 250, 244;
-  --steel-rgb: 18, 84, 79;
-  --slate-rgb: 28, 110, 103;
-  --alert-rgb: 255, 84, 89;
-  --plum-rgb: 139, 187, 146;
-  --surface-rgb: 18, 84, 79;
-  --surface-alpha: 0.75;
+  --surface-alpha: 0.65;
+  --badge-ink-rgb: 90, 107, 0;     /* #5a6b00 */
+  --accent-rgb: 90, 107, 0;        /* #5a6b00 */
+  --accent-ink-rgb: 255, 255, 255; /* #ffffff */
 }
 
 body {
@@ -46,9 +27,24 @@ body {
   color: rgb(var(--ink-rgb));
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 :focus-visible {
   outline: 2px solid rgb(var(--olive-rgb));
+}
+
+/* Sleek scrollbar for sidebar and panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--olive-rgb), 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--olive-rgb), 0.55);
 }

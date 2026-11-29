@@ -1,11 +1,9 @@
-import { Search, Bell, Menu, Play, ShieldAlert, ShieldCheck, Sun, Moon } from 'lucide-react'
+import { Search, Bell, Menu, Play, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useInbox } from '../context/InboxContext.jsx'
-import { useTheme } from '../context/ThemeContext.jsx'
 
 export default function Navbar({ onMenu }) {
   const { systemStatus, runningAgent, runAutonomousCycle, toggleKillSwitch, pendingApprovalsCount } = useInbox()
-  const { dark, toggle: toggleTheme } = useTheme()
   const navigate = useNavigate()
   const killed = systemStatus?.kill_switch_active
 
@@ -29,21 +27,12 @@ export default function Navbar({ onMenu }) {
       <button
         onClick={toggleKillSwitch}
         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-          killed ? 'bg-alert text-white' : 'bg-lime text-ink hover:bg-red-100 hover:text-alert'
+          killed ? 'bg-alert text-white' : 'bg-lime text-badge-ink hover:bg-red-100 hover:text-alert'
         }`}
         title="Toggle Emergency Safety Kill Switch"
       >
         {killed ? <ShieldAlert size={13} /> : <ShieldCheck size={13} />}
         {killed ? 'KILL SWITCH ACTIVE' : 'AI Copilot Active'}
-      </button>
-
-      <button
-        onClick={toggleTheme}
-        aria-label="Toggle Dark Mode"
-        className="grid h-8 w-8 place-items-center rounded-full bg-card text-ink transition-colors hover:bg-mint"
-        title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      >
-        {dark ? <Sun size={17} className="text-lime" /> : <Moon size={17} className="text-olive" />}
       </button>
 
       <button aria-label="Pending Approvals" onClick={() => navigate('/approvals')} className="relative p-1">

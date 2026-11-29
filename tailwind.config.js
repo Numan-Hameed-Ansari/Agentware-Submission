@@ -8,7 +8,6 @@ function withOpacity(variableName) {
 }
 
 export default {
-  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -17,6 +16,7 @@ export default {
         canvas: withOpacity('--canvas-rgb'),
         side: withOpacity('--side-rgb'),
         card: withOpacity('--card-rgb'),
+        pane: withOpacity('--pane-rgb'),
         mint: withOpacity('--mint-rgb'),
         lime: withOpacity('--lime-rgb'),
         olive: withOpacity('--olive-rgb'),
@@ -25,6 +25,9 @@ export default {
         slate: withOpacity('--slate-rgb'),
         alert: withOpacity('--alert-rgb'),
         plum: withOpacity('--plum-rgb'),
+        'badge-ink': withOpacity('--badge-ink-rgb'),
+        accent: withOpacity('--accent-rgb'),
+        'accent-ink': withOpacity('--accent-ink-rgb'),
         surface: ({ opacityValue }) =>
           `rgba(var(--surface-rgb), ${opacityValue !== undefined ? opacityValue : 'var(--surface-alpha)'})`,
       },
